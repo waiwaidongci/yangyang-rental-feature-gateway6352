@@ -1,12 +1,13 @@
 """Route actions for the rental search feature gateway."""
 
-from . import aggregation, context, events, gateway, registry
+from . import aggregation, context, events, gateway, pagination, registry
 
 
 def configure(db):
     context.configure(db)
     events.configure(db)
     registry.configure(db)
+    pagination.configure(db)
 
 
 ACTIONS = {
@@ -32,4 +33,12 @@ ACTIONS = {
     "batch-vectors": gateway.batch,
     "verify-vector": gateway.verify,
     "vector-readiness": gateway.readiness,
+    "register-catalog": pagination.register_catalog,
+    "record-house-view": pagination.record_view,
+    "fetch-rental-page": pagination.fetch_page,
 }
+
+# Page fetches are naturally idempotent at the transport level: a retried
+# request either replays the frozen page or, when the page was never built,
+# builds that same page once. Reads never create an extra page.
+REPLAY_ACTIONS = ("fetch-rental-page",)
